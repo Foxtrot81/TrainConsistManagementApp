@@ -1,54 +1,62 @@
-import java.util.HashSet;
-import java.util.Set;
+import java.util.LinkedList;
 
 /**
  * ==============================================================
  * MAIN CLASS - TrainConsistManagementApp
  * ==============================================================
- * * Use Case 3: Track Unique Bogie IDs
+ * * Use Case 4: Maintain Ordered Bogie Consist
  * * Description:
- * This class ensures that duplicate bogie IDs are not
- * added into the train formation using HashSet.
+ * This class models the physical chaining of train bogies
+ * using LinkedList for ordered operations.
  * * At this stage, the application:
- * - Stores bogie IDs
- * - Prevents duplicates automatically
- * - Displays unique bogie identifiers
- * * This maps uniqueness validation using Set.
+ * - Adds bogies in sequence
+ * - Inserts bogies at specific positions
+ * - Removes bogies from front and rear
+ * - Displays updated train structure
+ * * This maps positional operations using LinkedList.
  * * @author Developer
- * @version 3.0
+ * @version 4.0
  */
 public class TrainConsistManagementApp {
 
     public static void main(String[] args) {
 
-        // Display welcome banner for UC3
+        // Display welcome banner for UC4
         System.out.println("==============================================");
-        System.out.println(" UC3 - Track Unique Bogie IDs ");
+        System.out.println(" UC4 - Maintain Ordered Bogie Consist ");
         System.out.println("==============================================\n");
 
-        // Create a Set to store unique bogie IDs
-        // HashSet stores only unique values and ignores duplicates
-        Set<String> bogies = new HashSet<>();
+        // Create a LinkedList to hold the train consist
+        // LinkedList maintains insertion order and allows fast inserts/removals
+        LinkedList<String> trainConsist = new LinkedList<>();
 
-        // ---- ADD IDs (including duplicates) ----
-        // add() inserts bogie IDs into the set
-        bogies.add("BG101");
-        bogies.add("BG102");
-        bogies.add("BG103");
-        bogies.add("BG104");
+        // ---- Step 1: Initial Train Formation ----
+        trainConsist.add("Engine");
+        trainConsist.add("Sleeper");
+        trainConsist.add("AC");
+        trainConsist.add("Cargo");
+        trainConsist.add("Guard");
 
-        // Duplicate entries will be ignored internally by HashSet
-        bogies.add("BG101"); // Duplicate entry
-        bogies.add("BG102"); // Duplicate entry
+        System.out.println("Initial Train Consist:");
+        System.out.println(trainConsist + "\n");
 
-        // Display the IDs after insertion
-        System.out.println("Bogie IDs After Insertion:");
-        System.out.println(bogies);
+        // ---- Step 2: Insert 'Pantry Car' at position 2 ----
+        // In Java collections, positioning starts at index 0.
+        // Position 2 means it will be the 3rd element.
+        trainConsist.add(2, "Pantry Car");
 
-        // Note on HashSet behavior
-        System.out.println("\nNote:");
-        System.out.println("Duplicates are automatically ignored by HashSet.");
+        System.out.println("After Inserting 'Pantry Car' at position 2:");
+        System.out.println(trainConsist + "\n");
 
-        System.out.println("\nUC3 uniqueness validation completed...");
+        // ---- Step 3: Remove First and Last Bogie ----
+        // removeFirst() and removeLast() are specific to the LinkedList class
+        trainConsist.removeFirst();
+        trainConsist.removeLast();
+
+        System.out.println("After Removing First and Last Bogie:");
+        System.out.println(trainConsist + "\n");
+
+        // Final message
+        System.out.println("UC4 ordered consist operations completed...");
     }
 }
