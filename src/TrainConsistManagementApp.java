@@ -1,52 +1,74 @@
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * ==============================================================
  * MAIN CLASS - TrainConsistManagementApp
  * ==============================================================
- * * Use Case 6: Map Bogie to Capacity (HashMap)
+ * * Use Case 7: Sort Bogies by Capacity (Comparator)
  * * Description:
- * This class associates each bogie with its seating or
- * load capacity using a key-value mapping structure.
+ * This class demonstrates sorting custom objects using the
+ * Comparator interface.
  * * At this stage, the application:
- * - Creates a HashMap for bogie-capacity mapping
- * - Inserts capacity values for each bogie
- * - Iterates through map entries
- * - Displays bogie and capacity information
- * * This maps lookup-based access using HashMap.
+ * - Models bogies as objects (Bogie class)
+ * - Stores objects in a dynamic List
+ * - Applies custom sorting logic based on capacity
+ * * This maps object-oriented data handling and sorting.
  * * @author Developer
- * @version 6.0
+ * @version 7.0
  */
 public class TrainConsistManagementApp {
 
-    public static void main(String[] args) {
+    // Inner Bogie class to model passenger bogies
+    static class Bogie {
+        String name;
+        int capacity;
 
-        // Display welcome banner for UC6
-        System.out.println("==============================================");
-        System.out.println(" UC6 - Map Bogie to Capacity (HashMap) ");
-        System.out.println("==============================================\n");
-
-        // Create a HashMap to store bogie names as Keys and capacities as Values
-        // HashMap stores data in key -> value format
-        Map<String, Integer> capacityMap = new HashMap<>();
-
-        // ---- INSERT bogie capacities ----
-        // put() associates a specific key with a specific value
-        capacityMap.put("Sleeper", 72);
-        capacityMap.put("AC Chair", 56);
-        capacityMap.put("First Class", 24);
-        capacityMap.put("Cargo", 120);
-
-        // Display capacity details
-        System.out.println("Bogie Capacity Details:");
-
-        // Iterate through the map using entrySet() to access both key and value
-        for (Map.Entry<String, Integer> entry : capacityMap.entrySet()) {
-            System.out.println(entry.getKey() + " -> " + entry.getValue());
+        // Constructor to initialize bogie details
+        Bogie(String name, int capacity) {
+            this.name = name;
+            this.capacity = capacity;
         }
 
-        // Final message
-        System.out.println("\nUC6 bogie-capacity mapping completed...");
+        @Override
+        public String toString() {
+            return name + " -> " + capacity;
+        }
+    }
+
+    public static void main(String[] args) {
+
+        // Display welcome banner for UC7
+        System.out.println("==============================================");
+        System.out.println(" UC7 - Sort Bogies by Capacity (Comparator) ");
+        System.out.println("==============================================\n");
+
+        // Create a List of passenger bogie objects
+        List<Bogie> bogies = new ArrayList<>();
+
+        // ---- ADD Bogie Objects ----
+        bogies.add(new Bogie("Sleeper", 72));
+        bogies.add(new Bogie("AC Chair", 56));
+        bogies.add(new Bogie("First Class", 24));
+        bogies.add(new Bogie("General", 90));
+
+        // Display list before sorting
+        System.out.println("Before Sorting:");
+        for (Bogie b : bogies) {
+            System.out.println(b);
+        }
+
+        // ---- SORTING Logic ----
+        // Use Comparator.comparingInt to sort by the 'capacity' field
+        bogies.sort(Comparator.comparingInt(b -> b.capacity));
+
+        // Display list after sorting
+        System.out.println("\nAfter Sorting by Capacity:");
+        for (Bogie b : bogies) {
+            System.out.println(b);
+        }
+
+        System.out.println("\nUC7 sorting completed...");
     }
 }
