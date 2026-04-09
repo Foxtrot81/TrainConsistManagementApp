@@ -5,68 +5,71 @@ import java.util.List;
  * ==============================================================
  * MAIN CLASS - TrainConsistManagementApp
  * ==============================================================
- * * Use Case 10: Count Total Seats in Train (reduce)
+ * * Use Case 12: Safety Compliance Check for Goods Bogies
  * * Description:
- * This class uses the Stream API's reduce() method to aggregate
- * the capacities of all bogies into a single total value.
- * * Key Operations:
- * - map(): Extracts the numeric capacity from Bogie objects.
- * - reduce(0, Integer::sum): Aggregates values into a total.
+ * This class enforces safety rules using the allMatch() stream
+ * operation to ensure goods bogies carry appropriate cargo.
+ * * Safety Rule:
+ * - If Bogie Type is "Cylindrical", Cargo MUST be "Petroleum".
+ * - Other bogie types (Rectangular/Open) can carry any cargo.
  * * @author Developer
- * @version 10.0
+ * @version 12.0
  */
 public class TrainConsistManagementApp {
 
-    static class Bogie {
-        String name;
-        int capacity;
+    static class GoodsBogie {
+        String type;
+        String cargo;
 
-        Bogie(String name, int capacity) {
-            this.name = name;
-            this.capacity = capacity;
+        GoodsBogie(String type, String cargo) {
+            this.type = type;
+            this.cargo = cargo;
         }
 
         @Override
         public String toString() {
-            return name + " (" + capacity + " seats)";
+            return "[" + type + " : " + cargo + "]";
         }
     }
 
     public static void main(String[] args) {
 
-        // Display welcome banner for UC10
+        // Display welcome banner
         System.out.println("==============================================");
-        System.out.println(" UC10 - Count Total Seats in Train (reduce) ");
+        System.out.println(" UC12 - Safety Compliance Check (Goods) ");
         System.out.println("==============================================\n");
 
-        // 1. Initialize the bogie list (Source Data)
-        List<Bogie> allBogies = new ArrayList<>();
-        allBogies.add(new Bogie("Sleeper", 72));
-        allBogies.add(new Bogie("AC Chair", 56));
-        allBogies.add(new Bogie("First Class", 24));
-        allBogies.add(new Bogie("General", 90));
+        // 1. Prepare list of goods bogies
+        List<GoodsBogie> goodsConsist = new ArrayList<>();
+        goodsConsist.add(new GoodsBogie("Rectangular", "Coal"));
+        goodsConsist.add(new GoodsBogie("Cylindrical", "Petroleum"));
+        goodsConsist.add(new GoodsBogie("Rectangular", "Grain"));
 
-        System.out.println("Current Train Consist:");
-        allBogies.forEach(System.out::println);
+        // Un-comment the line below to test a safety violation:
+        // goodsConsist.add(new GoodsBogie("Cylindrical", "Coal"));
 
-        // 2. Stream Pipeline: Map and Reduce
-        // Step A: stream() - Start the pipeline
-        // Step B: map() - Extract only the integer capacity
-        // Step C: reduce() - Sum them up starting from an identity of 0
-        int totalSeats = allBogies.stream()
-                .map(b -> b.capacity)
-                .reduce(0, Integer::sum);
+        System.out.println("Current Goods Consist:");
+        goodsConsist.forEach(System.out::println);
 
-        // 3. Display Aggregated Results
+        // 2. Safety Validation Logic using allMatch()
+        // The rule: If type is Cylindrical, then cargo must be Petroleum.
+        // Logic: (NOT Cylindrical) OR (Cargo is Petroleum)
+        boolean isSafe = goodsConsist.stream().allMatch(bogie -> {
+            if (bogie.type.equalsIgnoreCase("Cylindrical")) {
+                return bogie.cargo.equalsIgnoreCase("Petroleum");
+            }
+            return true; // Non-cylindrical bogies pass by default
+        });
+
+        // 3. Display Result
         System.out.println("\n----------------------------------------------");
-        System.out.println(" TOTAL SEATING CAPACITY : " + totalSeats);
+        if (isSafe) {
+            System.out.println(" STATUS: SAFETY COMPLIANT (All rules passed) ");
+        } else {
+            System.out.println(" STATUS: CRITICAL SAFETY VIOLATION DETECTED! ");
+        }
         System.out.println("----------------------------------------------");
 
-        // 4. Verification (as per Test Case Requirements)
-        System.out.println("\nVerification Notes:");
-        System.out.println("- Original List Size: " + allBogies.size() + " (Unchanged)");
-        System.out.println("- Aggregation Logic: 72 + 56 + 24 + 90 = " + totalSeats);
-
-        System.out.println("\nUC10 aggregation completed successfully...");
+        System.out.println("\nUC12 safety validation completed successfully...");
     }
 }
