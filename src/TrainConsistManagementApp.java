@@ -1,45 +1,58 @@
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Scanner;
 
 /**
  * ==============================================================
  * MAIN CLASS - TrainConsistManagementApp
  * ==============================================================
- * * Use Case 1: Initialize Train and Display Consist Summary
+ * * Use Case 14: Handle Invalid Bogie Capacity (Exception Handling)
  * * Description:
- * This class represents the entry point of the Train Consist
- * Management Application.
- * * At this stage, the application:
- * - Creates an empty train consist
- * - Uses a dynamic List to store bogies
- * - Displays initial bogie count
- * - Prints the current state of the train
+ * This class ensures the application remains stable even when
+ * users provide malformed or illogical numeric input.
+ * * Key Concepts:
+ * - try-catch: Captures and handles exceptions.
+ * - NumberFormatException: Handled when non-numeric text is entered.
+ * - Custom Logic: Validates that capacity is not negative.
  * * @author Developer
- * @version 1.0
+ * @version 14.0
  */
 public class TrainConsistManagementApp {
 
     public static void main(String[] args) {
 
-        // 1. Display welcome banner as per requirement
+        // Display welcome banner
         System.out.println("==============================================");
-        System.out.println(" === Train Consist Management App ===");
+        System.out.println(" UC14 - Handle Invalid Bogie Capacity ");
         System.out.println("==============================================\n");
 
-        // 2. Create a dynamic list to store train bogies
-        // Using List interface with ArrayList implementation for flexibility
-        List<String> trainConsist = new ArrayList<>();
+        Scanner scanner = new Scanner(System.in);
 
-        // 3. Display initialization success message
-        System.out.println("Train initialized successfully...");
+        System.out.println("Registering a new Bogie...");
+        System.out.print("Enter Bogie Name: ");
+        String name = scanner.nextLine();
 
-        // 4. Display initial bogie count using the size() method
-        System.out.println("Initial Bogie Count : " + trainConsist.size());
+        try {
+            System.out.print("Enter Seating Capacity: ");
+            String input = scanner.nextLine();
 
-        // 5. Print the current state of the train (will show [] as it is empty)
-        System.out.println("Current Train Consist : " + trainConsist);
+            // Attempt to parse the string into an integer
+            int capacity = Integer.parseInt(input);
 
-        // 6. Final status message
-        System.out.println("\nSystem ready for operations...");
+            // Domain Rule: Capacity cannot be negative
+            if (capacity < 0) {
+                System.out.println("ERROR: Capacity cannot be negative. Bogie rejected.");
+            } else {
+                System.out.println("\nSUCCESS: Bogie Registered!");
+                System.out.println("Details: " + name + " | Capacity: " + capacity);
+            }
+
+        } catch (NumberFormatException e) {
+            // This block executes if the user enters "abc" or "70.5"
+            System.out.println("CRITICAL ERROR: Invalid numeric format entered.");
+            System.out.println("System Message: Please enter whole numbers only.");
+        } finally {
+            // Cleanup: Close the scanner to prevent memory leaks
+            scanner.close();
+            System.out.println("\nUC14 exception handling routine completed.");
+        }
     }
 }
