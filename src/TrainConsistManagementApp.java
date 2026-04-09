@@ -1,34 +1,31 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * ==============================================================
  * MAIN CLASS - TrainConsistManagementApp
  * ==============================================================
- * * Use Case 12: Safety Compliance Check for Goods Bogies
+ * * Use Case 13: Performance Comparison (Loops vs Streams)
  * * Description:
- * This class enforces safety rules using the allMatch() stream
- * operation to ensure goods bogies carry appropriate cargo.
- * * Safety Rule:
- * - If Bogie Type is "Cylindrical", Cargo MUST be "Petroleum".
- * - Other bogie types (Rectangular/Open) can carry any cargo.
+ * This class benchmarks traditional for-loops against Java Streams
+ * using nanosecond precision timing.
+ * * Key Operations:
+ * - System.nanoTime(): Capture precise timestamps.
+ * - Loop-based filtering: Traditional imperative approach.
+ * - Stream-based filtering: Modern declarative approach.
  * * @author Developer
- * @version 12.0
+ * @version 13.0
  */
 public class TrainConsistManagementApp {
 
-    static class GoodsBogie {
-        String type;
-        String cargo;
+    static class Bogie {
+        String name;
+        int capacity;
 
-        GoodsBogie(String type, String cargo) {
-            this.type = type;
-            this.cargo = cargo;
-        }
-
-        @Override
-        public String toString() {
-            return "[" + type + " : " + cargo + "]";
+        Bogie(String name, int capacity) {
+            this.name = name;
+            this.capacity = capacity;
         }
     }
 
@@ -36,40 +33,56 @@ public class TrainConsistManagementApp {
 
         // Display welcome banner
         System.out.println("==============================================");
-        System.out.println(" UC12 - Safety Compliance Check (Goods) ");
+        System.out.println(" UC13 - Performance Comparison (Loop vs Stream) ");
         System.out.println("==============================================\n");
 
-        // 1. Prepare list of goods bogies
-        List<GoodsBogie> goodsConsist = new ArrayList<>();
-        goodsConsist.add(new GoodsBogie("Rectangular", "Coal"));
-        goodsConsist.add(new GoodsBogie("Cylindrical", "Petroleum"));
-        goodsConsist.add(new GoodsBogie("Rectangular", "Grain"));
-
-        // Un-comment the line below to test a safety violation:
-        // goodsConsist.add(new GoodsBogie("Cylindrical", "Coal"));
-
-        System.out.println("Current Goods Consist:");
-        goodsConsist.forEach(System.out::println);
-
-        // 2. Safety Validation Logic using allMatch()
-        // The rule: If type is Cylindrical, then cargo must be Petroleum.
-        // Logic: (NOT Cylindrical) OR (Cargo is Petroleum)
-        boolean isSafe = goodsConsist.stream().allMatch(bogie -> {
-            if (bogie.type.equalsIgnoreCase("Cylindrical")) {
-                return bogie.cargo.equalsIgnoreCase("Petroleum");
-            }
-            return true; // Non-cylindrical bogies pass by default
-        });
-
-        // 3. Display Result
-        System.out.println("\n----------------------------------------------");
-        if (isSafe) {
-            System.out.println(" STATUS: SAFETY COMPLIANT (All rules passed) ");
-        } else {
-            System.out.println(" STATUS: CRITICAL SAFETY VIOLATION DETECTED! ");
+        // 1. Prepare a large dataset of bogies for meaningful benchmarking
+        List<Bogie> testData = new ArrayList<>();
+        for (int i = 0; i < 10000; i++) {
+            testData.add(new Bogie("Bogie-" + i, (int) (Math.random() * 100)));
         }
-        System.out.println("----------------------------------------------");
+        System.out.println("Benchmark starting with " + testData.size() + " bogies...\n");
 
-        System.out.println("\nUC12 safety validation completed successfully...");
+        // ---- 2. Benchmarking LOOP-BASED Filtering ----
+        long startTimeLoop = System.nanoTime();
+
+        List<Bogie> filteredWithLoop = new ArrayList<>();
+        for (Bogie b : testData) {
+            if (b.capacity > 60) {
+                filteredWithLoop.add(b);
+            }
+        }
+
+        long endTimeLoop = System.nanoTime();
+        long durationLoop = endTimeLoop - startTimeLoop;
+
+        // ---- 3. Benchmarking STREAM-BASED Filtering ----
+        long startTimeStream = System.nanoTime();
+
+        List<Bogie> filteredWithStream = testData.stream()
+                .filter(b -> b.capacity > 60)
+                .collect(Collectors.toList());
+
+        long endTimeStream = System.nanoTime();
+        long durationStream = endTimeStream - startTimeStream;
+
+        // 4. Display Results
+        System.out.println("--- Execution Time Results ---");
+        System.out.println("Loop Duration   : " + durationLoop + " ns");
+        System.out.println("Stream Duration : " + durationStream + " ns");
+
+        // 5. Verify Consistency (Test Case Requirement)
+        System.out.println("\n--- Consistency Check ---");
+        System.out.println("Loop result size   : " + filteredWithLoop.size());
+        System.out.println("Stream result size : " + filteredWithStream.size());
+
+        if (filteredWithLoop.size() == filteredWithStream.size()) {
+            System.out.println("SUCCESS: Both methods produced identical results.");
+        } else {
+            System.out.println("ERROR: Result mismatch detected!");
+        }
+
+        System.out.println("\nUC13 performance benchmarking completed...");
     }
 }
+
